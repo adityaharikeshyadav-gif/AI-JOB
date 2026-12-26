@@ -3,282 +3,380 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Job Search Dashboard — Aditya Yadav</title>
+  <title>AI Job Search Command Center</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --surface: #171a23;
-      --surface-2: #1e222d;
-      --border: #2a2f3d;
-      --text: #e6e8ef;
-      --muted: #9aa1b2;
-      --accent: #2a9d8f;
-      --accent-hover: #34b8a8;
-      --blue: #3b82f6;
+      /* Stitch MCP Design System Tokens */
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-hover: #182030;
+      --border: #232c3d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-dim: rgba(45, 212, 191, 0.12);
+      --accent-border: rgba(45, 212, 191, 0.32);
       --amber: #f59e0b;
-      --red: #ef4444;
-      --green: #10b981;
-      --radius: 10px;
+      --red: #f87171;
+      --green: #34d399;
+      --blue: #60a5fa;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 24px;
+      min-height: 100vh;
+      display: flex;
     }
-    .container { max-width: 1180px; margin: 0 auto; }
-    header {
+
+    /* Sidebar */
+    .sidebar {
+      width: 248px;
+      min-width: 248px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .brand h1 {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.7);
+      display: inline-block;
+    }
+    .brand p { color: var(--muted); font-size: 0.78rem; margin-top: 3px; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 10px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Main Content */
+    .main { flex: 1; padding: 24px 28px; max-width: 1320px; width: 100%; }
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 20px;
     }
-    .brand h1 { font-size: 1.5rem; font-weight: 700; }
-    .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab-btn {
+    .topbar h2 { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.015em; }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       background: var(--surface);
-      color: var(--muted);
       border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: all 0.15s;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text);
     }
-    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .dot.offline { background: var(--amber); }
 
-    .stats-grid {
+    /* KPI Strip */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
-    .stat-card {
+    .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
     }
-    .stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.55rem; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
+    /* Panels & Cards */
+    .view { display: none; }
+    .view.active { display: block; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
+      .brand { width: 100%; }
+      .two-col { grid-template-columns: 1fr; }
+    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 20px;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
     }
-    .card h2 { font-size: 1.1rem; margin-bottom: 14px; }
-
+    .card h3 { font-size: 0.98rem; font-weight: 600; margin-bottom: 12px; }
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 10px 0 4px;
+      font-weight: 500;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      font-size: 0.87rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 82px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+    }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
     }
-    input, select {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
     .btn {
       background: var(--accent);
-      color: #fff;
+      color: #0b0f17;
       border: none;
       padding: 9px 16px;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
+      transition: all 0.15s;
     }
-    .btn:hover { background: var(--accent-hover); }
+    .btn:hover { filter: brightness(1.08); box-shadow: 0 0 14px rgba(45, 212, 191, 0.25); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-secondary {
-      background: var(--surface-2);
+      background: transparent;
       border: 1px solid var(--border);
       color: var(--text);
     }
-    .btn-secondary:hover { border-color: var(--accent); background: var(--surface-2); }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--surface-hover); box-shadow: none; }
     .btn-danger {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--red);
       padding: 4px 10px;
-      font-size: 0.8rem;
-      border-radius: 6px;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
       cursor: pointer;
     }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--red); }
+    .btn-danger:hover { border-color: var(--red); background: rgba(248, 113, 113, 0.1); }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
     .badge {
       display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
-    .badge-Saved { background: rgba(154,161,178,0.15); color: var(--muted); }
-    .badge-Applied { background: rgba(59,130,246,0.18); color: #60a5fa; }
-    .badge-Interview { background: rgba(245,158,11,0.18); color: #fbbf24; }
-    .badge-Offer { background: rgba(16,185,129,0.18); color: #34d399; }
-    .badge-Rejected { background: rgba(239,68,68,0.18); color: #f87171; }
-
-    .cmd-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 14px;
-    }
-    .cmd-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .cmd-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      background: var(--bg);
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      color: #5eead4;
-      word-break: break-all;
-    }
-    .profile-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-    }
-    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .badge-teal { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+    .badge-blue { background: rgba(96,165,250,0.14); color: var(--blue); border: 1px solid rgba(96,165,250,0.3); }
+    .badge-amber { background: rgba(245,158,11,0.14); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+    .badge-red { background: rgba(248,113,113,0.14); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
     .pill {
-      background: var(--surface-2);
+      display: inline-block;
+      background: var(--bg);
       border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      color: var(--muted);
     }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr:hover { background: var(--surface-hover); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
+
+    .output-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      min-height: 290px;
+      max-height: 620px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .plugin-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .plugin-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.12);
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>AI Job Search Dashboard</h1>
-        <p>Aditya Yadav · B.Tech. CS &amp; AI · Noida, Delhi</p>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tracker', this)">Application Tracker</button>
-        <button class="tab-btn" onclick="switchTab('track-records', this)">Company Track Records</button>
-        <button class="tab-btn" onclick="switchTab('commands', this)">Workflow Commands</button>
-        <button class="tab-btn" onclick="switchTab('profile', this)">Candidate Profile</button>
-      </div>
-    </header>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1><span class="brand-dot"></span>AI Job Search</h1>
+      <p>Command Center · Stitch UI</p>
+    </div>
+    <button class="nav-btn active" onclick="showView('agent', 'AI Apply Agent', this)">AI Apply Agent</button>
+    <button class="nav-btn" onclick="showView('plugins', 'LLM Plugins', this)">LLM Plugins</button>
+    <button class="nav-btn" onclick="showView('track-records', 'Company Track Records', this)">Company Track Records</button>
+    <button class="nav-btn" onclick="showView('tracker', 'Application Tracker', this)">Application Tracker</button>
+    <button class="nav-btn" onclick="showView('prompt', 'Backend Prompt', this)">Backend Prompt</button>
+    <div class="sidebar-footer">
+      Run backend: <code style="color:var(--accent)">python app_server.py</code>
+    </div>
+  </aside>
 
-    <!-- TRACKER TAB -->
-    <section id="tab-tracker" class="tab-panel active">
-      <div class="stats-grid">
-        <div class="stat-card"><div class="stat-label">Total Tracked</div><div class="stat-value" id="stat-total">0</div></div>
-        <div class="stat-card"><div class="stat-label">Applied</div><div class="stat-value" id="stat-applied">0</div></div>
-        <div class="stat-card"><div class="stat-label">Interviews</div><div class="stat-value" id="stat-interview">0</div></div>
-        <div class="stat-card"><div class="stat-label">Offers</div><div class="stat-value" id="stat-offer">0</div></div>
+  <main class="main">
+    <div class="topbar">
+      <h2 id="page-title">AI Apply Agent</h2>
+      <div class="status-chip">
+        <span class="dot offline" id="server-dot"></span>
+        <span id="active-plugin-chip">Checking backend…</span>
       </div>
+    </div>
 
-      <div class="card">
-        <h2>Add Application</h2>
-        <div class="form-grid">
-          <input id="in-company" type="text" placeholder="Company (e.g. Sarvam AI)" />
-          <input id="in-role" type="text" placeholder="Role (e.g. Python / LLM Intern)" />
-          <input id="in-url" type="text" placeholder="Posting URL (optional)" />
-          <select id="in-status">
-            <option value="Saved">Saved</option>
-            <option value="Applied">Applied</option>
-            <option value="Interview">Interview</option>
-            <option value="Offer">Offer</option>
-            <option value="Rejected">Rejected</option>
-          </select>
-        </div>
-        <button class="btn" onclick="addApp()">Add to Pipeline</button>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Applications Tracked</div>
+        <div class="kpi-value" id="kpi-apps">0</div>
+        <div class="kpi-sub">Local pipeline</div>
       </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Track Score</div>
+        <div class="kpi-value" id="kpi-score">—</div>
+        <div class="kpi-sub">Across tracked companies</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Active LLM Plugin</div>
+        <div class="kpi-value" id="kpi-plugin" style="font-size:1.15rem;">—</div>
+        <div class="kpi-sub" id="kpi-plugin-sub">Ollama / FreeLLM</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Backend Status</div>
+        <div class="kpi-value" id="kpi-status" style="font-size:1.15rem;">Offline</div>
+        <div class="kpi-sub">Prompt injected server-side</div>
+      </div>
+    </div>
 
-      <div class="card">
-        <div class="toolbar">
-          <h2 style="margin:0;">Pipeline</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="search-box" type="text" placeholder="Filter company or role..." style="width:210px;" oninput="renderTable()" />
-            <select id="filter-status" style="width:140px;" onchange="renderTable()">
-              <option value="ALL">All Statuses</option>
-              <option value="Saved">Saved</option>
-              <option value="Applied">Applied</option>
-              <option value="Interview">Interview</option>
-              <option value="Offer">Offer</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-            <button class="btn btn-secondary" onclick="exportJSON()">Export JSON</button>
+    <!-- VIEW 1: AI APPLY AGENT -->
+    <section id="view-agent" class="view active">
+      <div class="two-col">
+        <div class="card">
+          <h3>Job &amp; Candidate Input</h3>
+          <p class="muted">Paste your job description, experience, and projects. The backend automatically injects the system prompt, checks the company's track record, and runs your active LLM plugin.</p>
+          <div class="form-grid" style="margin-top:8px;">
+            <div>
+              <label class="field-label">Company Name</label>
+              <input id="ag-company" type="text" placeholder="e.g. Aftershoot, Microsoft" />
+            </div>
+            <div>
+              <label class="field-label">Target Role</label>
+              <input id="ag-role" type="text" placeholder="e.g. AI / ML Intern" />
+            </div>
+          </div>
+          <label class="field-label">Job Description *</label>
+          <textarea id="ag-jd" style="min-height:125px;" placeholder="Paste the full job description here..."></textarea>
+          <label class="field-label">Your Experience</label>
+          <textarea id="ag-exp" placeholder="e.g. Python Backend &amp; LLM Developer Intern at Deckoviz Space Lab; Software/AI Intern at IAF Radar Lab"></textarea>
+          <label class="field-label">Your Projects</label>
+          <textarea id="ag-projects" placeholder="e.g. SATYAVERIFY (deepfake detection), AI Fault Detection Agent (FastAPI), Agriforesight (94%+ accuracy)"></textarea>
+          <label class="field-label">Skills</label>
+          <input id="ag-skills" type="text" placeholder="Python, FastAPI, LLM Development, AI Agents, ML, SQL, AWS" />
+          <div style="display:flex; gap:10px; align-items:center; margin-top:14px;">
+            <button class="btn" id="btn-run-agent" onclick="runAgent()">Run AI Agent</button>
+            <button class="btn btn-secondary" onclick="copyAgentOutput()">Copy Output</button>
+            <span class="muted" id="agent-status"></span>
           </div>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Date</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="app-tbody"></tbody>
-          </table>
+
+        <div class="card">
+          <div class="toolbar">
+            <h3 style="margin:0;">Agent Output</h3>
+            <span id="agent-tr-badge"></span>
+          </div>
+          <div class="output-box" id="agent-output">Results will appear here: Fit Score, Company Track Record Verdict, Requirements Mapping, Tailored Cover Letter, CV Bullets, and Screening Tips.</div>
         </div>
       </div>
     </section>
 
-    <!-- COMPANY TRACK RECORDS TAB -->
-    <section id="tab-track-records" class="tab-panel">
-      <div class="stats-grid">
-        <div class="stat-card"><div class="stat-label">Tracked Companies</div><div class="stat-value" id="tr-stat-total">0</div></div>
-        <div class="stat-card"><div class="stat-label">Matching Filters</div><div class="stat-value" id="tr-stat-match">0</div></div>
-        <div class="stat-card"><div class="stat-label">Avg Track Score</div><div class="stat-value" id="tr-stat-avg">0</div></div>
-        <div class="stat-card"><div class="stat-label">Flagged Companies</div><div class="stat-value" id="tr-stat-flagged">0</div></div>
-      </div>
-
+    <!-- VIEW 2: LLM PLUGINS -->
+    <section id="view-plugins" class="view">
       <div class="card">
-        <h2>Add / Update Company Track Record</h2>
+        <h3>LLM Provider Plugin System</h3>
+        <p class="muted" style="margin-bottom:14px;">
+          Drop any <code>*_plugin.py</code> implementing <code>LLMPlugin</code> into <code>plugins/</code> and it auto-registers here. Choose <strong>Ollama (Local)</strong>, <strong>FreeLLM / OpenAI-Compatible API</strong> (OpenRouter, Groq, Kilo, OVH, OpenAI), or your own custom plugin.
+        </p>
+        <div id="plugins-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: COMPANY TRACK RECORDS -->
+    <section id="view-track-records" class="view">
+      <div class="card">
+        <h3>Add / Update Company Track Record</h3>
         <div class="form-grid">
           <input id="tr-name" type="text" placeholder="Company name" />
           <select id="tr-tier">
@@ -286,10 +384,10 @@
             <option value="mnc">MNC</option>
             <option value="midcap">Midcap</option>
             <option value="startup" selected>Startup</option>
-            <option value="ngo">NGO / Non-profit</option>
+            <option value="ngo">NGO</option>
           </select>
-          <input id="tr-founded" type="number" placeholder="Founded year (optional)" />
-          <input id="tr-rating" type="number" step="0.1" min="0" max="5" placeholder="Rating 0-5 (optional)" />
+          <input id="tr-founded" type="number" placeholder="Founded year" />
+          <input id="tr-rating" type="number" step="0.1" min="0" max="5" placeholder="Rating 0-5" />
           <select id="tr-stipend">
             <option value="paid">Paid</option>
             <option value="partial_unpaid">Partial Unpaid</option>
@@ -309,18 +407,18 @@
             <option value="moderate">Layoff Risk: Moderate</option>
             <option value="high">Layoff Risk: High</option>
           </select>
-          <input id="tr-flags" type="text" placeholder="Flags comma-sep (e.g. unpaid_period)" />
+          <input id="tr-flags" type="text" placeholder="Flags (comma-sep)" />
         </div>
-        <input id="tr-notes" type="text" placeholder="Notes (e.g. stipend details, interview/conversion observations)" style="margin-bottom:12px;" />
+        <input id="tr-notes" type="text" placeholder="Notes (stipend details, PPO pathway, observations)" style="margin:10px 0;" />
         <button class="btn" onclick="addTrackRecord()">Save Track Record</button>
       </div>
 
       <div class="card">
         <div class="toolbar">
-          <h2 style="margin:0;">Filter by Company Track Record</h2>
+          <h3 style="margin:0;">Filter by Track Record</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input id="tr-search" type="text" placeholder="Search company / notes..." style="width:190px;" oninput="renderTrackRecords()" />
-            <select id="tr-filter-tier" style="width:140px;" onchange="renderTrackRecords()">
+            <input id="tr-search" type="text" placeholder="Search company..." style="width:170px;" oninput="renderTrackRecords()" />
+            <select id="tr-filter-tier" style="width:130px;" onchange="renderTrackRecords()">
               <option value="ALL">All Tiers</option>
               <option value="product">Product-based</option>
               <option value="mnc">MNC</option>
@@ -328,30 +426,16 @@
               <option value="startup">Startup</option>
               <option value="ngo">NGO</option>
             </select>
-            <input id="tr-filter-minscore" type="number" min="0" max="100" placeholder="Min Score" style="width:105px;" oninput="renderTrackRecords()" />
-            <label class="muted" style="display:flex;gap:5px;align-items:center;cursor:pointer;">
-              <input id="tr-filter-paid" type="checkbox" style="width:auto;" onchange="renderTrackRecords()" /> Paid only
-            </label>
-            <label class="muted" style="display:flex;gap:5px;align-items:center;cursor:pointer;">
-              <input id="tr-filter-noflags" type="checkbox" style="width:auto;" onchange="renderTrackRecords()" /> No flags
-            </label>
+            <input id="tr-filter-minscore" type="number" min="0" max="100" placeholder="Min Score" style="width:98px;" oninput="renderTrackRecords()" />
+            <label class="muted" style="display:flex;gap:4px;align-items:center;"><input id="tr-filter-paid" type="checkbox" style="width:auto;" onchange="renderTrackRecords()" /> Paid</label>
+            <label class="muted" style="display:flex;gap:4px;align-items:center;"><input id="tr-filter-noflags" type="checkbox" style="width:auto;" onchange="renderTrackRecords()" /> No flags</label>
             <button class="btn btn-secondary" onclick="exportTrackRecords()">Export JSON</button>
           </div>
         </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
-              <tr>
-                <th>Company</th>
-                <th>Tier</th>
-                <th>Score</th>
-                <th>Rating</th>
-                <th>Stipend</th>
-                <th>PPO</th>
-                <th>Layoff Risk</th>
-                <th>Flags &amp; Notes</th>
-                <th>Actions</th>
-              </tr>
+              <tr><th>Company</th><th>Tier</th><th>Score</th><th>Rating</th><th>Stipend</th><th>PPO</th><th>Layoff</th><th>Flags &amp; Notes</th></tr>
             </thead>
             <tbody id="tr-tbody"></tbody>
           </table>
@@ -359,191 +443,91 @@
       </div>
     </section>
 
-    <!-- COMMANDS TAB -->
-    <section id="tab-commands" class="tab-panel">
+    <!-- VIEW 4: APPLICATION TRACKER -->
+    <section id="view-tracker" class="view">
       <div class="card">
-        <h2>Core Workflow Commands</h2>
-        <p class="muted" style="margin-bottom:14px;">Click any command to copy it to your clipboard, then run it in your AI agent chat.</p>
-        <div class="cmd-grid" id="cmd-grid"></div>
+        <h3>Add Application</h3>
+        <div class="form-grid">
+          <input id="in-company" type="text" placeholder="Company" />
+          <input id="in-role" type="text" placeholder="Role" />
+          <input id="in-url" type="text" placeholder="Posting URL (optional)" />
+          <select id="in-status">
+            <option value="Saved">Saved</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <button class="btn" style="margin-top:10px;" onclick="addApp()">Add to Pipeline</button>
       </div>
-    </section>
-
-    <!-- PROFILE TAB -->
-    <section id="tab-profile" class="tab-panel">
-      <div class="profile-grid">
-        <div class="card">
-          <h2>Identity &amp; Education</h2>
-          <p><strong>Name:</strong> Aditya Yadav</p>
-          <p><strong>Location:</strong> Noida, Delhi, India</p>
-          <p><strong>Email:</strong> adityaharikeshyadav@gmail.com</p>
-          <p><strong>Phone:</strong> 7043804917</p>
-          <p><strong>Education:</strong> B.Tech. in Computer Science &amp; AI (2024–2028), Galgotias College of Engineering and Technology</p>
-          <p><strong>Work Auth:</strong> India (citizen, no sponsorship needed)</p>
-        </div>
-        <div class="card">
-          <h2>Experience</h2>
-          <p><strong>Deckoviz Space Lab</strong> — Python Backend &amp; LLM Developer Intern (Oct 2026 – Present)</p>
-          <p class="muted" style="margin-bottom:10px;">Python backend services, LLM-powered application workflows, API-oriented development.</p>
-          <p><strong>Indian Air Force (IAF)</strong> — Software / AI Intern, Radar Lab (Jun 2026 – Aug 2026)</p>
-          <p class="muted">AI-powered maintenance check program for diagnostic verification and automated technical checks.</p>
-        </div>
-        <div class="card">
-          <h2>Key Projects</h2>
-          <p><strong>AI Fault Detection Agent</strong> — Python, ML, AI Agents, FastAPI</p>
-          <p><strong>SATYAVERIFY</strong> — Multimodal Deepfake Detection (OpenCV, XGBoost, IPFS, EVM)</p>
-          <p><strong>Agriforesight</strong> — Crop Prediction System (Random Forest, 94%+ accuracy)</p>
-        </div>
-        <div class="card">
-          <h2>Technical Skills</h2>
-          <div class="pill-list">
-            <span class="pill">Python</span><span class="pill">FastAPI</span><span class="pill">REST APIs</span>
-            <span class="pill">LLM Development</span><span class="pill">AI Agents</span><span class="pill">Machine Learning</span>
-            <span class="pill">OpenCV</span><span class="pill">Scikit-learn</span><span class="pill">XGBoost</span>
-            <span class="pill">Pandas</span><span class="pill">NumPy</span><span class="pill">SQL / PostgreSQL / MySQL</span>
-            <span class="pill">Git / GitHub</span><span class="pill">IPFS / EVM</span>
+      <div class="card">
+        <div class="toolbar">
+          <h3 style="margin:0;">Pipeline</h3>
+          <div style="display:flex; gap:8px;">
+            <input id="app-search" type="text" placeholder="Filter..." style="width:180px;" oninput="renderApps()" />
+            <button class="btn btn-secondary" onclick="exportApps()">Export JSON</button>
           </div>
         </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="app-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
-  </div>
+
+    <!-- VIEW 5: BACKEND PROMPT -->
+    <section id="view-prompt" class="view">
+      <div class="card">
+        <h3>Backend-Injected System Prompt</h3>
+        <p class="muted" style="margin-bottom:10px;">Stored at <code>prompts/job_agent_system.md</code> and automatically prepended to every agent call on the backend.</p>
+        <div class="output-box" id="prompt-preview">Loading prompt from backend...</div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const STORAGE_KEY = "ai_job_search_pipeline_v1";
-    let apps = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-
-    const commands = [
-      { title: "Search Jobs", desc: "Scrape matching roles across configured portals", cmd: "/scrape" },
-      { title: "Rank Shortlist", desc: "Batch-score scraped jobs against your profile", cmd: "/rank" },
-      { title: "Apply to Job", desc: "Evaluate fit, tailor LaTeX CV & cover letter", cmd: "/apply <paste-url-or-job-description>" },
-      { title: "Interview Prep", desc: "Build stage-specific prep pack & mock interview", cmd: "/interview" },
-      { title: "Record Outcome", desc: "Log result, archive sent files, draft follow-up", cmd: "/outcome" },
-      { title: "HTML Report", desc: "Generate official repo offline application report", cmd: "/html-report" }
+    const APPS_KEY = "ai_job_search_pipeline_v1";
+    const TR_KEY = "ai_job_search_track_records_v1";
+    const DEFAULT_TR = [
+      { name: "Microsoft", tier: "mnc", founded_year: 1975, avg_rating: null, stipend_type: "paid", stipend_reliability: "high", ppo_conversion: "high", layoff_risk: "moderate", flags: [], notes: "Applied Sciences INTERN (#200041777)" },
+      { name: "Honeywell", tier: "mnc", founded_year: 1906, avg_rating: null, stipend_type: "paid", stipend_reliability: "high", ppo_conversion: "medium", layoff_risk: "low", flags: [], notes: "Intern (Bachelor's) (#163541)" },
+      { name: "Aftershoot", tier: "product", founded_year: 2021, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "medium", layoff_risk: "low", flags: [], notes: "ML Intern & Product Quality Intern" },
+      { name: "Forma.ai", tier: "product", founded_year: 2016, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "medium", layoff_risk: "low", flags: [], notes: "Analytics Engineer Intern" },
+      { name: "Karya", tier: "startup", founded_year: 2021, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "unknown", layoff_risk: "low", flags: [], notes: "Research Engineering Intern" },
+      { name: "Durapid Technologies", tier: "midcap", founded_year: null, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "high", layoff_risk: "unknown", flags: [], notes: "PPO pathway in posting" },
+      { name: "Codemonk", tier: "startup", founded_year: null, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "unknown", layoff_risk: "unknown", flags: [], notes: "Rs. 15,000/mo stipend" },
+      { name: "Kodo", tier: "startup", founded_year: null, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "unknown", layoff_risk: "unknown", flags: [], notes: "Software Engineer Intern" },
+      { name: "Springreen", tier: "startup", founded_year: null, avg_rating: null, stipend_type: "partial_unpaid", stipend_reliability: "low", ppo_conversion: "unknown", layoff_risk: "unknown", flags: ["unpaid_period", "six_day_week"], notes: "Months 1-3 unpaid, 6 days/week" }
     ];
 
-    function switchTab(id, btn) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + id).classList.add("active");
+    let apps = JSON.parse(localStorage.getItem(APPS_KEY) || "[]");
+    let trackRecords = JSON.parse(localStorage.getItem(TR_KEY) || "null") || DEFAULT_TR;
+    let backendOnline = false;
+    let pluginState = { active_plugin: "", plugins: [] };
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function showView(id, title, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + id).classList.add("active");
+      document.getElementById("page-title").textContent = title;
       btn.classList.add("active");
     }
 
-    function saveApps() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
-      renderTable();
-    }
-
-    function addApp() {
-      const company = document.getElementById("in-company").value.trim();
-      const role = document.getElementById("in-role").value.trim();
-      const url = document.getElementById("in-url").value.trim();
-      const status = document.getElementById("in-status").value;
-      if (!company || !role) return alert("Please enter both Company and Role.");
-      apps.unshift({
-        id: Date.now(),
-        company,
-        role,
-        url,
-        status,
-        date: new Date().toISOString().slice(0, 10)
-      });
-      document.getElementById("in-company").value = "";
-      document.getElementById("in-role").value = "";
-      document.getElementById("in-url").value = "";
-      saveApps();
-    }
-
-    function updateStatus(id, newStatus) {
-      const item = apps.find(a => a.id === id);
-      if (item) { item.status = newStatus; saveApps(); }
-    }
-
-    function deleteApp(id) {
-      apps = apps.filter(a => a.id !== id);
-      saveApps();
-    }
-
-    function renderTable() {
-      const q = document.getElementById("search-box").value.toLowerCase();
-      const f = document.getElementById("filter-status").value;
-      const filtered = apps.filter(a =>
-        (f === "ALL" || a.status === f) &&
-        (a.company.toLowerCase().includes(q) || a.role.toLowerCase().includes(q))
-      );
-
-      document.getElementById("stat-total").textContent = apps.length;
-      document.getElementById("stat-applied").textContent = apps.filter(a => a.status === "Applied").length;
-      document.getElementById("stat-interview").textContent = apps.filter(a => a.status === "Interview").length;
-      document.getElementById("stat-offer").textContent = apps.filter(a => a.status === "Offer").length;
-
-      const tbody = document.getElementById("app-tbody");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px;">No applications yet. Add one above!</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(a => `
-        <tr>
-          <td><strong>${escapeHtml(a.company)}</strong></td>
-          <td>${a.url ? `<a href="${escapeHtml(a.url)}" target="_blank" style="color:var(--accent);text-decoration:none;">${escapeHtml(a.role)}</a>` : escapeHtml(a.role)}</td>
-          <td>
-            <select onchange="updateStatus(${a.id}, this.value)" style="width:auto;padding:4px 8px;">
-              ${["Saved","Applied","Interview","Offer","Rejected"].map(s => `<option value="${s}" ${a.status===s?"selected":""}>${s}</option>`).join("")}
-            </select>
-          </td>
-          <td class="muted">${a.date}</td>
-          <td><button class="btn-danger" onclick="deleteApp(${a.id})">Delete</button></td>
-        </tr>
-      `).join("");
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(apps, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "job-applications.json";
-      a.click();
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    function renderCommands() {
-      document.getElementById("cmd-grid").innerHTML = commands.map(c => `
-        <div class="cmd-card">
-          <div>
-            <strong>${c.title}</strong>
-            <p class="muted" style="margin:4px 0 8px;">${c.desc}</p>
-          </div>
-          <div>
-            <div class="cmd-code">${escapeHtml(c.cmd)}</div>
-            <button class="btn btn-secondary" style="margin-top:8px;width:100%;" onclick="navigator.clipboard.writeText('${c.cmd}')">Copy Command</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    const TR_STORAGE_KEY = "ai_job_search_track_records_v1";
-    const DEFAULT_TRACK_RECORDS = [
-      { name: "Microsoft", tier: "mnc", founded_year: 1975, avg_rating: null, stipend_type: "paid", stipend_reliability: "high", ppo_conversion: "high", layoff_risk: "moderate", flags: [], notes: "Applied to Applied Sciences INTERN (#200041777)." },
-      { name: "Honeywell", tier: "mnc", founded_year: 1906, avg_rating: null, stipend_type: "paid", stipend_reliability: "high", ppo_conversion: "medium", layoff_risk: "low", flags: [], notes: "Applied to Intern (Bachelor's) (#163541)." },
-      { name: "Aftershoot", tier: "product", founded_year: 2021, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "medium", layoff_risk: "low", flags: [], notes: "Applied to ML Intern & Product Quality Intern." },
-      { name: "Forma.ai", tier: "product", founded_year: 2016, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "medium", layoff_risk: "low", flags: [], notes: "Applied to Analytics Engineer Intern." },
-      { name: "Karya", tier: "startup", founded_year: 2021, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "unknown", layoff_risk: "low", flags: [], notes: "Applied to Research Engineering Intern, AI Evaluations." },
-      { name: "Durapid Technologies", tier: "midcap", founded_year: null, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "high", layoff_risk: "unknown", flags: [], notes: "PPO pathway mentioned in posting." },
-      { name: "Codemonk", tier: "startup", founded_year: null, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "unknown", layoff_risk: "unknown", flags: [], notes: "Rs. 15,000/mo stipend stated in posting." },
-      { name: "Kodo", tier: "startup", founded_year: null, avg_rating: null, stipend_type: "paid", stipend_reliability: "unknown", ppo_conversion: "unknown", layoff_risk: "unknown", flags: [], notes: "Software Engineer Intern (#415100)." },
-      { name: "Springreen", tier: "startup", founded_year: null, avg_rating: null, stipend_type: "partial_unpaid", stipend_reliability: "low", ppo_conversion: "unknown", layoff_risk: "unknown", flags: ["unpaid_period", "six_day_week"], notes: "Months 1-3 unpaid, 6 days/week in-office." }
-    ];
-    let trackRecords = JSON.parse(localStorage.getItem(TR_STORAGE_KEY) || "null") || DEFAULT_TRACK_RECORDS;
-
-    function computeTrackScore(r) {
+    function computeScore(r) {
+      if (typeof r.track_record_score === "number") return r.track_record_score;
       const year = new Date().getFullYear();
       const tierPts = { product: 15, mnc: 15, midcap: 11, startup: 8, ngo: 6, unknown: 5 };
       const stPts = { paid: 15, partial_unpaid: 4, unpaid: 0, unknown: 7 };
       const relPts = { high: 20, medium: 13, low: 4, unknown: 10 };
       const ppoPts = { high: 15, medium: 10, low: 3, unknown: 7 };
-      const layoffPen = { none: 0, low: 0, moderate: 8, high: 20, unknown: 4 };
+      const layPen = { none: 0, low: 0, moderate: 8, high: 20, unknown: 4 };
       const flagPen = { unpaid_period: 10, unpaid_only: 15, six_day_week: 6, bond_required: 15, ghosting_risk: 12, recent_layoffs: 12, poor_reviews: 12, pay_delay: 18 };
       let s = (tierPts[r.tier] ?? 5) + (stPts[r.stipend_type] ?? 7) + (relPts[r.stipend_reliability] ?? 10) + (ppoPts[r.ppo_conversion] ?? 7);
       if (typeof r.founded_year === "number" && r.founded_year >= 1800 && r.founded_year <= year) {
@@ -551,117 +535,294 @@
         s += age >= 15 ? 15 : age >= 7 ? 12 : age >= 3 ? 9 : 6;
       } else { s += 7; }
       s += (typeof r.avg_rating === "number" && r.avg_rating >= 0 && r.avg_rating <= 5) ? (r.avg_rating / 5) * 20 : 10;
-      s -= (layoffPen[r.layoff_risk] ?? 4);
+      s -= (layPen[r.layoff_risk] ?? 4);
       for (const f of (r.flags || [])) s -= (flagPen[String(f).toLowerCase()] ?? 8);
       return Math.max(0, Math.min(100, Math.round(s)));
     }
 
-    function saveTrackRecords() {
-      localStorage.setItem(TR_STORAGE_KEY, JSON.stringify(trackRecords));
-      renderTrackRecords();
+    async function initBackend() {
+      try {
+        const res = await fetch("/api/plugins");
+        if (!res.ok) throw new Error("Backend unavailable");
+        pluginState = await res.json();
+        backendOnline = true;
+        document.getElementById("server-dot").classList.remove("offline");
+        document.getElementById("kpi-status").textContent = "Online";
+        const active = pluginState.plugins.find(p => p.id === pluginState.active_plugin);
+        document.getElementById("active-plugin-chip").textContent = active ? `${active.name} • Active` : "Backend Connected";
+        document.getElementById("kpi-plugin").textContent = active ? active.id : "none";
+        document.getElementById("kpi-plugin-sub").textContent = active ? (active.config.model || "") : "";
+        renderPlugins();
+
+        const trRes = await fetch("/api/track-records");
+        if (trRes.ok) {
+          const trData = await trRes.json();
+          if (Array.isArray(trData.companies)) trackRecords = trData.companies;
+        }
+        renderTrackRecords();
+
+        const prRes = await fetch("/api/prompts");
+        if (prRes.ok) {
+          const prData = await prRes.json();
+          document.getElementById("prompt-preview").textContent = prData.system_prompt;
+        }
+      } catch {
+        backendOnline = false;
+        document.getElementById("active-plugin-chip").textContent = "Offline (start python app_server.py)";
+        document.getElementById("prompt-preview").textContent = "Start the backend with `python app_server.py 8000` to view/run the backend-injected system prompt and LLM plugins.";
+        renderPlugins();
+      }
     }
 
-    function addTrackRecord() {
+    function renderPlugins() {
+      const container = document.getElementById("plugins-list");
+      if (!backendOnline || !pluginState.plugins.length) {
+        container.innerHTML = `<div class="muted">Backend offline. Run <code>python app_server.py 8000</code> and open <code>http://localhost:8000/dashboard.html</code> to manage plugins.</div>`;
+        return;
+      }
+      container.innerHTML = pluginState.plugins.map(p => {
+        const fields = (p.config_fields || []).map(f => `
+          <div>
+            <label class="field-label">${esc(f.label)}</label>
+            <input id="cfg-${esc(p.id)}-${esc(f.key)}" type="${esc(f.type)}" value="${esc(p.config?.[f.key] ?? "")}" placeholder="${esc(f.placeholder || "")}" />
+          </div>
+        `).join("");
+        return `
+          <div class="plugin-card ${p.active ? "active" : ""}">
+            <div class="toolbar">
+              <div>
+                <strong>${esc(p.name)}</strong> ${p.active ? `<span class="badge badge-teal">Active</span>` : ""}
+                <p class="muted">${esc(p.description)}</p>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-secondary" onclick="testPlugin('${esc(p.id)}')">Test</button>
+                <button class="btn" onclick="savePlugin('${esc(p.id)}')">${p.active ? "Save Config" : "Activate & Save"}</button>
+              </div>
+            </div>
+            <div class="form-grid">${fields}</div>
+            <div class="muted" id="plugin-msg-${esc(p.id)}" style="margin-top:8px;"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function collectPluginConfig(pid) {
+      const p = pluginState.plugins.find(x => x.id === pid);
+      const cfg = {};
+      for (const f of (p?.config_fields || [])) {
+        const el = document.getElementById(`cfg-${pid}-${f.key}`);
+        if (el) cfg[f.key] = f.type === "number" && el.value !== "" ? parseFloat(el.value) : el.value;
+      }
+      return cfg;
+    }
+
+    async function savePlugin(pid) {
+      const msgEl = document.getElementById(`plugin-msg-${pid}`);
+      msgEl.textContent = "Saving...";
+      const res = await fetch("/api/plugins/configure", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plugin_id: pid, config: collectPluginConfig(pid) })
+      });
+      const data = await res.json();
+      msgEl.textContent = data.ok ? "Saved and activated!" : `Error: ${data.error}`;
+      if (data.ok) initBackend();
+    }
+
+    async function testPlugin(pid) {
+      const msgEl = document.getElementById(`plugin-msg-${pid}`);
+      msgEl.textContent = "Testing connection...";
+      const res = await fetch("/api/plugins/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plugin_id: pid, config: collectPluginConfig(pid) })
+      });
+      const data = await res.json();
+      msgEl.textContent = `${data.ok ? "OK" : "Failed"}: ${data.message}`;
+    }
+
+    async function runAgent() {
+      const jd = document.getElementById("ag-jd").value.trim();
+      if (!jd) return alert("Please paste a job description first.");
+      if (!backendOnline) return alert("Start the backend with `python app_server.py 8000` first.");
+      const btn = document.getElementById("btn-run-agent");
+      const status = document.getElementById("agent-status");
+      const out = document.getElementById("agent-output");
+      btn.disabled = true;
+      status.textContent = "Running active LLM plugin...";
+      out.textContent = "Analyzing job description, checking company track record, and generating tailored application pack...";
+      try {
+        const res = await fetch("/api/agent/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            company: document.getElementById("ag-company").value.trim(),
+            role: document.getElementById("ag-role").value.trim(),
+            job_description: jd,
+            experience: document.getElementById("ag-exp").value.trim(),
+            projects: document.getElementById("ag-projects").value.trim(),
+            skills: document.getElementById("ag-skills").value.trim()
+          })
+        });
+        const data = await res.json();
+        const badgeEl = document.getElementById("agent-tr-badge");
+        if (data.track_record) {
+          badgeEl.innerHTML = `<span class="badge badge-teal">Track Record: ${data.track_record.track_record_score}/100 (${esc(data.track_record.tier)})</span>`;
+        } else {
+          badgeEl.innerHTML = `<span class="pill">No local track record</span>`;
+        }
+        if (data.ok) {
+          out.textContent = data.result_markdown;
+          status.textContent = `Done via ${data.provider} (${data.model})`;
+        } else {
+          out.textContent = `Error: ${data.error}\n\nTip: Check your active plugin in the 'LLM Plugins' tab.`;
+          status.textContent = "Plugin error";
+        }
+      } catch (err) {
+        out.textContent = `Request failed: ${err}`;
+        status.textContent = "Failed";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function copyAgentOutput() {
+      navigator.clipboard.writeText(document.getElementById("agent-output").textContent);
+    }
+
+    async function addTrackRecord() {
       const name = document.getElementById("tr-name").value.trim();
-      if (!name) return alert("Please enter a company name.");
-      const foundedRaw = document.getElementById("tr-founded").value.trim();
-      const ratingRaw = document.getElementById("tr-rating").value.trim();
-      const flagsRaw = document.getElementById("tr-flags").value.trim();
+      if (!name) return alert("Enter company name.");
+      const fVal = document.getElementById("tr-founded").value.trim();
+      const rVal = document.getElementById("tr-rating").value.trim();
+      const flVal = document.getElementById("tr-flags").value.trim();
       const rec = {
         name,
         tier: document.getElementById("tr-tier").value,
-        founded_year: foundedRaw ? parseInt(foundedRaw, 10) : null,
-        avg_rating: ratingRaw ? parseFloat(ratingRaw) : null,
+        founded_year: fVal ? parseInt(fVal, 10) : null,
+        avg_rating: rVal ? parseFloat(rVal) : null,
         stipend_type: document.getElementById("tr-stipend").value,
         stipend_reliability: "unknown",
         ppo_conversion: document.getElementById("tr-ppo").value,
         layoff_risk: document.getElementById("tr-layoff").value,
-        flags: flagsRaw ? flagsRaw.split(",").map(x => x.trim()).filter(Boolean) : [],
+        flags: flVal ? flVal.split(",").map(x => x.trim()).filter(Boolean) : [],
         notes: document.getElementById("tr-notes").value.trim()
       };
-      const idx = trackRecords.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
-      if (idx >= 0) trackRecords[idx] = rec; else trackRecords.unshift(rec);
-      document.getElementById("tr-name").value = "";
-      document.getElementById("tr-founded").value = "";
-      document.getElementById("tr-rating").value = "";
-      document.getElementById("tr-flags").value = "";
-      document.getElementById("tr-notes").value = "";
-      saveTrackRecords();
-    }
-
-    function deleteTrackRecord(name) {
-      trackRecords = trackRecords.filter(x => x.name !== name);
-      saveTrackRecords();
-    }
-
-    function exportTrackRecords() {
-      const blob = new Blob([JSON.stringify({ schema_version: "1.0", companies: trackRecords }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "track_records.json";
-      a.click();
+      if (backendOnline) {
+        const res = await fetch("/api/track-records", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(rec)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const idx = trackRecords.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+          if (idx >= 0) trackRecords[idx] = data.record; else trackRecords.unshift(data.record);
+        }
+      } else {
+        const idx = trackRecords.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+        if (idx >= 0) trackRecords[idx] = rec; else trackRecords.unshift(rec);
+        localStorage.setItem(TR_KEY, JSON.stringify(trackRecords));
+      }
+      ["tr-name","tr-founded","tr-rating","tr-flags","tr-notes"].forEach(id => document.getElementById(id).value = "");
+      renderTrackRecords();
     }
 
     function renderTrackRecords() {
       const q = document.getElementById("tr-search").value.toLowerCase();
       const tier = document.getElementById("tr-filter-tier").value;
-      const minScoreRaw = document.getElementById("tr-filter-minscore").value.trim();
-      const minScore = minScoreRaw === "" ? null : parseInt(minScoreRaw, 10);
+      const msRaw = document.getElementById("tr-filter-minscore").value.trim();
+      const minScore = msRaw === "" ? null : parseInt(msRaw, 10);
       const paidOnly = document.getElementById("tr-filter-paid").checked;
       const noFlags = document.getElementById("tr-filter-noflags").checked;
 
-      const enriched = trackRecords.map(r => ({ ...r, _score: computeTrackScore(r) }));
+      const enriched = trackRecords.map(r => ({ ...r, _score: computeScore(r) }));
       const filtered = enriched
-        .filter(r => (tier === "ALL" || r.tier === tier))
-        .filter(r => (minScore === null || r._score >= minScore))
-        .filter(r => (!paidOnly || r.stipend_type === "paid"))
-        .filter(r => (!noFlags || !(r.flags || []).length))
-        .filter(r => !q || `${r.name} ${r.notes || ""} ${(r.flags || []).join(" ")}`.toLowerCase().includes(q))
+        .filter(r => tier === "ALL" || r.tier === tier)
+        .filter(r => minScore === null || r._score >= minScore)
+        .filter(r => !paidOnly || r.stipend_type === "paid")
+        .filter(r => !noFlags || !(r.flags || []).length)
+        .filter(r => !q || `${r.name} ${r.notes || ""}`.toLowerCase().includes(q))
         .sort((a, b) => b._score - a._score);
 
-      document.getElementById("tr-stat-total").textContent = trackRecords.length;
-      document.getElementById("tr-stat-match").textContent = filtered.length;
-      document.getElementById("tr-stat-avg").textContent = filtered.length ? Math.round(filtered.reduce((acc, r) => acc + r._score, 0) / filtered.length) : 0;
-      document.getElementById("tr-stat-flagged").textContent = trackRecords.filter(r => (r.flags || []).length > 0).length;
+      const avg = enriched.length ? Math.round(enriched.reduce((a, b) => a + b._score, 0) / enriched.length) : 0;
+      document.getElementById("kpi-score").textContent = enriched.length ? `${avg}/100` : "—";
 
       const tbody = document.getElementById("tr-tbody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="muted" style="text-align:center;padding:24px;">No companies match these filters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center;padding:20px;">No companies match filters.</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(r => {
-        const cls = r._score >= 70 ? "badge-Offer" : r._score >= 50 ? "badge-Applied" : "badge-Rejected";
-        const flags = (r.flags || []).map(f => `<span class="badge badge-Rejected" style="margin-right:4px;">${escapeHtml(f)}</span>`).join("");
-        const rating = typeof r.avg_rating === "number" ? r.avg_rating.toFixed(1) : "—";
+        const cls = r._score >= 70 ? "badge-teal" : r._score >= 50 ? "badge-blue" : "badge-red";
+        const flags = (r.flags || []).map(f => `<span class="badge badge-red" style="margin-right:4px;">${esc(f)}</span>`).join("");
         return `
           <tr>
-            <td><strong>${escapeHtml(r.name)}</strong></td>
-            <td><span class="pill">${escapeHtml(r.tier || "unknown")}</span></td>
+            <td><strong>${esc(r.name)}</strong></td>
+            <td><span class="pill">${esc(r.tier || "unknown")}</span></td>
             <td><span class="badge ${cls}">${r._score}/100</span></td>
-            <td>${rating}</td>
-            <td>${escapeHtml(r.stipend_type || "unknown")}</td>
-            <td>${escapeHtml(r.ppo_conversion || "unknown")}</td>
-            <td>${escapeHtml(r.layoff_risk || "unknown")}</td>
-            <td>${flags}<span class="muted">${escapeHtml(r.notes || "")}</span></td>
-            <td><button class="btn-danger" onclick="deleteTrackRecord('${escapeHtml(r.name).replace(/'/g, "\\'")}')">Delete</button></td>
-          </tr>
-        `;
+            <td>${typeof r.avg_rating === "number" ? r.avg_rating.toFixed(1) : "—"}</td>
+            <td>${esc(r.stipend_type || "unknown")}</td>
+            <td>${esc(r.ppo_conversion || "unknown")}</td>
+            <td>${esc(r.layoff_risk || "unknown")}</td>
+            <td>${flags}<span class="muted">${esc(r.notes || "")}</span></td>
+          </tr>`;
       }).join("");
     }
 
-    fetch("company_research/track_records.json")
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data && Array.isArray(data.companies) && !localStorage.getItem(TR_STORAGE_KEY)) {
-          trackRecords = data.companies;
-          renderTrackRecords();
-        }
-      })
-      .catch(() => {});
+    function exportTrackRecords() {
+      const blob = new Blob([JSON.stringify({ schema_version: "1.0", companies: trackRecords }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "track_records.json"; a.click();
+    }
 
-    renderCommands();
-    renderTable();
+    function addApp() {
+      const company = document.getElementById("in-company").value.trim();
+      const role = document.getElementById("in-role").value.trim();
+      if (!company || !role) return alert("Enter company and role.");
+      apps.unshift({ id: Date.now(), company, role, url: document.getElementById("in-url").value.trim(), status: document.getElementById("in-status").value, date: new Date().toISOString().slice(0, 10) });
+      localStorage.setItem(APPS_KEY, JSON.stringify(apps));
+      ["in-company","in-role","in-url"].forEach(id => document.getElementById(id).value = "");
+      renderApps();
+    }
+
+    function updateAppStatus(id, st) {
+      const item = apps.find(a => a.id === id);
+      if (item) { item.status = st; localStorage.setItem(APPS_KEY, JSON.stringify(apps)); renderApps(); }
+    }
+
+    function deleteApp(id) {
+      apps = apps.filter(a => a.id !== id);
+      localStorage.setItem(APPS_KEY, JSON.stringify(apps));
+      renderApps();
+    }
+
+    function renderApps() {
+      const q = document.getElementById("app-search").value.toLowerCase();
+      const filtered = apps.filter(a => !q || `${a.company} ${a.role}`.toLowerCase().includes(q));
+      document.getElementById("kpi-apps").textContent = apps.length;
+      const tbody = document.getElementById("app-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px;">No applications tracked yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(a => `
+        <tr>
+          <td><strong>${esc(a.company)}</strong></td>
+          <td>${a.url ? `<a href="${esc(a.url)}" target="_blank" style="color:var(--accent);text-decoration:none;">${esc(a.role)}</a>` : esc(a.role)}</td>
+          <td><select onchange="updateAppStatus(${a.id}, this.value)" style="width:auto;padding:4px 8px;">${["Saved","Applied","Interview","Offer","Rejected"].map(s => `<option ${a.status===s?"selected":""}>${s}</option>`).join("")}</select></td>
+          <td class="muted">${esc(a.date)}</td>
+          <td><button class="btn-danger" onclick="deleteApp(${a.id})">Delete</button></td>
+        </tr>`).join("");
+    }
+
+    function exportApps() {
+      const blob = new Blob([JSON.stringify(apps, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "job-applications.json"; a.click();
+    }
+
+    renderApps();
     renderTrackRecords();
+    initBackend();
   </script>
 </body>
 </html>

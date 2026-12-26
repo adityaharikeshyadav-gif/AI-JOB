@@ -36,6 +36,7 @@ linkedin_Profile.pdf
 # fetching service; the .env holding it must never be committed.
 .env
 .env.*
+config/plugins.json
 
 # Personal photos and signatures
 *.jpg
